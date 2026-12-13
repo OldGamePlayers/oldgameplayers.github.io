@@ -348,7 +348,7 @@ async function preparePsp(){
   u.searchParams.set('psp','1');u.searchParams.set('isolate',String(Number(u.searchParams.get('isolate')||0)+1));u.searchParams.delete('legacy');location.replace(u.href);return false;
  }
  const cv=document.createElement('canvas'),gl=cv.getContext('webgl2');if(!gl)throw new Error('WebGL 2 indisponible sur cet appareil.');
- gl.getExtension('WEBGL_lose_context')?.loseContext();pspReport('WebGL 2 : OK');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);try{const res=await fetch((pspBeta?'./__ogp_psp_beta__/':'./__ogp_psp_engine__/')+'loader.js?ogp=086',{signal:controller.signal,cache:'no-store'});if(!res.ok)throw new Error('Accès au moteur : HTTP '+res.status);const script=await res.text();if(!script.includes('EJS_emulator'))throw new Error('Le moteur reçu est invalide');pspReport('Accès au moteur : OK · '+(pspBeta?'4.3.0-pre':'4.2.3'));}catch(e){throw new Error('Téléchargement du moteur PSP impossible : '+e.message)}finally{clearTimeout(timer)}return true;
+ gl.getExtension('WEBGL_lose_context')?.loseContext();pspReport('WebGL 2 : OK');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);try{const res=await fetch((pspBeta?'./__ogp_psp_beta__/':'./__ogp_psp_engine__/')+'loader.js?ogp=087',{signal:controller.signal,cache:'no-store'});if(!res.ok)throw new Error('Accès au moteur : HTTP '+res.status);const script=await res.text();if(!script.includes('EJS_emulator'))throw new Error('Le moteur reçu est invalide');pspReport('Accès au moteur : OK · '+(pspBeta?'4.3.0-pre':'4.2.3'));}catch(e){throw new Error('Téléchargement du moteur PSP impossible : '+e.message)}finally{clearTimeout(timer)}return true;
 }
 function initPspSaves(){
  batteryReady=false;
@@ -387,17 +387,34 @@ let pspBeta=false;
 function readPspEngine(){try{return localStorage.getItem('ogp-psp-engine:'+rom.id)==='beta'?'beta':'stable'}catch(_){return 'stable'}}
 function updatePspEngineHint(){$('pspEngineHint').textContent=$('pspEngineChoice').value==='beta'?'Essai de performances uniquement : états et sauvegardes OGP indisponibles. Le moteur stable et ses sauvegardes restent intacts.':'Moteur actuel, avec les états instantanés OGP expérimentaux.'}
 $('pspEngineChoice').onchange=()=>{try{localStorage.setItem('ogp-psp-engine:'+rom.id,$('pspEngineChoice').value)}catch(_){}updatePspEngineHint()};
+function pspBetaError(e){return e?.message||((e?.errno!==undefined)?'Erreur FS '+e.errno:typeof e==='string'?e:typeof e==='number'?'Code '+e:'Erreur sans détail ('+String(e)+')')}
 function setupPspBeta(em){
- if(!em||typeof em.initializeGameManager!=='function'||typeof em.startGame!=='function')throw Error('API du moteur expérimental incompatible');
- em.downloadFiles=function(){(async()=>{try{
+ if(!em||typeof em.initializeGameManager!=='function'||typeof em.startGame!=='function'||typeof em.downloader?.downloadFile!=='function')throw Error('API du moteur expérimental incompatible');
+ const nativeDownload=em.downloader.downloadFile;
+ // The prerelease bypasses config.dataPath for its PSP asset ZIP.
+ em.downloader.downloadFile=function(url,...args){
+  if(url==='data/cores/ppsspp-assets.zip'){
+   const resolved=new URL('cores/ppsspp-assets.zip',em.config.dataPath).href;
+   pspReport('Téléchargement des ressources PSP…');
+   return Promise.resolve(nativeDownload.call(this,resolved,...args)).then(item=>{
+    if(!item||!Array.isArray(item.files)||!item.files.length)throw Error('Archive des ressources PSP vide');
+    pspReport('Ressources PSP reçues · '+item.files.length+' fichiers');
+    return item;
+   }).catch(e=>{throw Error('Ressources PSP : '+pspBetaError(e))});
+  }
+  return nativeDownload.call(this,url,...args);
+ };
+ em.downloadFiles=function(){(async()=>{let stage='Initialisation du moteur';try{
+  pspReport(stage);
   await this.initializeGameManager();
+  stage='Isolation des sauvegardes temporaires';pspReport(stage);
   const fs=this.gameManager.FS;
   fs.unmount('/data/saves');
   const name=rom.id+'-beta.'+rom.extension,path='/'+name;
-  pspReport('Moteur expérimental initialisé · lecture disque');
+  stage='Lecture du disque';pspReport('Moteur expérimental initialisé · lecture disque');
   let previous=-10;
   await copyPspDisc(fs,rom.data,path,pct=>{if(this.textElem)this.textElem.innerText='Lecture PSP · '+pct+'%';if(pct>=previous+10||pct===100){previous=pct;pspReport('Lecture du disque · '+pct+'%')}});
-  this.config.gameUrl=name;this.fileName=name;pspReport('Démarrage 3D expérimental');this.startGame();
- }catch(e){showBootFailure('Moteur PSP expérimental : '+e.message);try{this.startGameError(e.message)}catch(_){}}})()};
+  this.config.gameUrl=name;this.fileName=name;stage='Démarrage 3D';pspReport('Démarrage 3D expérimental');this.startGame();
+ }catch(e){const message=stage+' : '+pspBetaError(e);showBootFailure(message);try{this.startGameError(message)}catch(_){}}})()};
 }
 </script></body></html>
