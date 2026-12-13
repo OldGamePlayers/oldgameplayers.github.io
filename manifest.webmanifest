@@ -1,0 +1,19 @@
+{
+  "name": "OldGamePlayers",
+  "short_name": "OGP",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141219",
+  "theme_color": "#141219",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
