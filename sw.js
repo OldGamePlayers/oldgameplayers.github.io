@@ -1,4 +1,4 @@
-const CACHE='ogp-shell-0.7.1-dev1';
+const CACHE='ogp-shell-0.8.0-dev1';
 const ASSETS=['./','./index.html','./player.html','./cloud.html','./privacy.html','./icon.svg','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('ogp-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
