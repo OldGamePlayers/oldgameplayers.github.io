@@ -1,0 +1,55 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.oldgameplayers.app.alpha'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.oldgameplayers.app.alpha'
+        minSdk 26
+        targetSdk 34
+        versionCode 1101
+        versionName '1.1-alpha01'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/ogpAssets'))
+}
+
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
+
+def webRoot = rootProject.projectDir.parentFile
+def assetOut = layout.buildDirectory.dir('generated/ogpAssets/www')
+def webNames = ['index.html','player.html','privacy.html','icon.svg','manifest.webmanifest']
+tasks.register('prepareOgpWeb') {
+    inputs.files(webNames.collect { new File(webRoot, it) })
+    inputs.file(rootProject.file('web/android-adapter.js'))
+    outputs.dir(assetOut)
+    doLast {
+        def out = assetOut.get().asFile
+        out.mkdirs()
+        webNames.each { name ->
+            def src = new File(webRoot, name)
+            if (!src.isFile()) throw new GradleException("Missing shared asset: "+name)
+            if (name == 'index.html' || name == 'player.html') {
+                def html = src.getText('UTF-8')
+                if (!html.contains('</body>')) throw new GradleException("Invalid HTML: "+name)
+                if (name == 'index.html') {
+                    def registration = "if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});"
+                    if (!html.contains(registration)) throw new GradleException('Web adapter must be updated: service worker')
+                    html = html.replace(registration, '')
+                    html = html.replace('Old games. New experience. · 1.0', 'Old games. New experience. · 1.1 Android alpha')
+                    html = html.replace('OGP · 1.0', 'OGP · 1.1 alpha')
+                    html = html.replace('OldGamePlayers 1.0</h2>', 'OldGamePlayers 1.1 Android alpha</h2>')
+                }
+                html = html.replace('</body>', '<script src="android-adapter.js"></script></body>')
+                new File(out,name).setText(html,'UTF-8')
+            } else {
+                new File(out,name).bytes = src.bytes
+            }
+        }
+        new File(out,'android-adapter.js').bytes = rootProject.file('web/android-adapter.js').bytes
+    }
+}
+tasks.named('preBuild').configure { dependsOn tasks.named('prepareOgpWeb') }
