@@ -1,6 +1,7 @@
 package com.oldgameplayers.app.alpha;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.UiModeManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -67,7 +68,17 @@ public final class MainActivity extends Activity {
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setSupportMultipleWindows(false);
         settings.setMediaPlaybackRequiresUserGesture(true);
-        settings.setUserAgentString(settings.getUserAgentString() + (tv ? " OGP-Android-TV" : " OGP-Android"));
+        ActivityManager am = (ActivityManager)getSystemService(Context.ACTIVITY_SERVICE);
+        ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
+        if (am != null) am.getMemoryInfo(memory);
+        int ramMB = (int)Math.min(Integer.MAX_VALUE, memory.totalMem / (1024L * 1024L));
+        int sw = getResources().getConfiguration().smallestScreenWidthDp;
+        String device = tv ? "TV" : (sw >= 600 ? "Tablet" : "Phone");
+        boolean low = (am != null && am.isLowRamDevice()) || (ramMB > 0 && ramMB <= 3072);
+        settings.setUserAgentString(settings.getUserAgentString() + " OGP-Android"
+            + (tv ? "-TV" : "") + " OGPDevice/" + device
+            + " OGPRam/" + ramMB + " OGPCores/" + Runtime.getRuntime().availableProcessors()
+            + " OGPProfile/" + (low ? "Lite" : "Standard"));
         CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
         WebView.setWebContentsDebuggingEnabled(false);
         final WebViewAssetLoader.AssetsPathHandler assets = new WebViewAssetLoader.AssetsPathHandler(this);
