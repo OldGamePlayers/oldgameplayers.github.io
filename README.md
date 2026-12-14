@@ -1,10 +1,10 @@
-# OldGamePlayers — 1.0 RC1
+# OldGamePlayers — 1.0
 
 Old games. New experience. Lecteur rétro Web/PWA indépendant, sans ROM distribuée.
 
 ## État de la version
 
-Candidat à la version 1.0, pas encore déclaré stable. Les moteurs sont inchangés.
+Première version publique 1.0 Web/PWA, suite au retour favorable du propriétaire sur la RC1 le 14 décembre 2026. Les moteurs et formats de stockage sont inchangés. Le détail des essais matériels n'a pas été consigné individuellement ; la liste ci-dessous reste une matrice de validation et ne constitue pas une certification.
 
 ## Audit de code
 
@@ -15,7 +15,7 @@ Candidat à la version 1.0, pas encore déclaré stable. Les moteurs sont inchan
 - Cache moteur distinct des jeux et sauvegardes. Test réel hors connexion restant.
 - Noms et étiquettes : calcul local, images personnelles conservées.
 
-## Validation sur appareil avant 1.0 stable
+## Matrice de validation sur appareil
 
 - [ ] Mise à jour depuis 0.9.6 sans perte de jeux, favoris, images ni sauvegardes.
 - [ ] GBA : démarrage, sauvegarde dans le jeu, quitter/revenir, état instantané et récupération précédente.
