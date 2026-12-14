@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.oldgameplayers.nativealpha'
+    compileSdk 35
+    ndkVersion '26.3.11579264'
+    defaultConfig {
+        applicationId 'com.oldgameplayers.nativealpha'
+        minSdk 26
+        targetSdk 34
+        versionCode 1101
+        versionName '1.1-native-alpha01'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
+        externalNativeBuild {
+            cmake { arguments '-DANDROID_STL=c++_static'; targets 'ogp_native', 'mgba_libretro' }
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1' } }
+    sourceSets.main.assets.srcDir(rootProject.file('vendor/notices'))
+}
