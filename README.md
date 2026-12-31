@@ -1,6 +1,16 @@
-# OldGamePlayers — 1.0
+# OldGamePlayers — 1.0.1
 
 Old games. New experience. Lecteur rétro Web/PWA indépendant, sans ROM distribuée.
+
+## Installation PWA
+
+Lien public : https://oldgameplayers.github.io/
+
+- iPhone/iPad : Safari → Partager → Sur l’écran d’accueil.
+- Android : Chrome → Installer l’application (ou Ajouter à l’écran d’accueil).
+- Windows/macOS : Chrome ou Edge → Installer si proposé par le navigateur.
+- Les télévisions dépendent de la compatibilité de leur navigateur ; aucune installation TV n’est garantie.
+- Version 1.0.1 : icônes PNG, icône maskable, bouton Installer, partage du lien. L’identifiant PWA, l’origine, les moteurs et le stockage des jeux restent inchangés. Aucun jeu ni BIOS propriétaire fourni.
 
 ## État de la version
 
