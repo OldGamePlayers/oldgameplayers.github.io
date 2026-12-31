@@ -1,4 +1,4 @@
-const CACHE='ogp-shell-1.0.1';
+const CACHE='ogp-shell-1.0.1-r2';
 const ASSETS=['./','./index.html','./player.html','./cloud.html','./privacy.html','./icon.svg','./icon-180.png','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./manifest.webmanifest'];
 const PSP_PREFIX=new URL('./__ogp_psp_engine__/',self.registration.scope).pathname;
 const PSP_BETA_PREFIX=new URL('./__ogp_psp_beta__/',self.registration.scope).pathname;
