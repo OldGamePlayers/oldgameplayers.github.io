@@ -1,4 +1,4 @@
-# OldGamePlayers — 1.0.1
+# OldGamePlayers — 1.0.2
 
 Old games. New experience. Lecteur rétro Web/PWA indépendant, sans ROM distribuée.
 
@@ -11,6 +11,12 @@ Lien public : https://oldgameplayers.github.io/
 - Windows/macOS : Chrome ou Edge → Installer si proposé par le navigateur.
 - Les télévisions dépendent de la compatibilité de leur navigateur ; aucune installation TV n’est garantie.
 - Version 1.0.1 : icônes PNG, icône maskable, bouton Installer, partage du lien. L’identifiant PWA, l’origine, les moteurs et le stockage des jeux restent inchangés. Aucun jeu ni BIOS propriétaire fourni.
+
+## Version 1.0.2
+
+[Nouveautés](https://oldgameplayers.github.io/nouveautes.html) · [Mentions légales et contact](https://oldgameplayers.github.io/mentions-legales.html) · [Confidentialité](https://oldgameplayers.github.io/privacy.html)
+
+Les pages d’information sont incluses dans le cache de l’interface. Les erreurs de connexion Drive donnent accès à une aide et la vérification du compte peut être relancée après un échec. Aucun changement de format de stockage. La disponibilité pour les comptes Google externes reste à vérifier.
 
 ## État de la version
 

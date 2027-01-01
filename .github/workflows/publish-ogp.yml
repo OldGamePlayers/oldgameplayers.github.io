@@ -24,8 +24,8 @@ jobs:
       - name: Prepare public application
         run: |
           mkdir -p _site
-          cp index.html player.html cloud.html privacy.html sw.js icon.svg icon-180.png icon-192.png icon-512.png icon-maskable-512.png manifest.webmanifest .nojekyll _site/
-          test -s _site/index.html
+          cp index.html player.html cloud.html privacy.html nouveautes.html mentions-legales.html infos.css sw.js icon.svg icon-180.png icon-192.png icon-512.png icon-maskable-512.png manifest.webmanifest .nojekyll _site/
+          for file in index.html nouveautes.html mentions-legales.html privacy.html infos.css cloud.html sw.js; do test -s "_site/$file"; done
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:
